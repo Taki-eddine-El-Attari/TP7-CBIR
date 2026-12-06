@@ -1,0 +1,25 @@
+
+Evaluation sur 180 requetes (leave-one-out), distance euclidienne
+famille          P@5    P@10    R@10     mAP
+--------------------------------------------
+contour        0.821   0.757   0.400   0.682
+squelette      0.791   0.693   0.366   0.594
+concat         0.849   0.803   0.424   0.700
+
+(1 requete(s) ignoree(s) : classe a une seule image, aucun vrai positif possible)
+
+AP moyenne par classe
+classe           contour   squelette      concat
+------------------------------------------------
+apple              0.652       0.486       0.582
+bat                0.756       0.411       0.785
+bell               0.669       0.471       0.672
+bird               0.573       0.632       0.647
+camel              0.494       0.340       0.515
+carriage           0.984       0.964       0.999
+children           0.858       0.738       0.858
+chopper            0.887       0.969       0.961
+classic            0.253       0.319       0.272
+
+  -> C:\Users\takie\Desktop\Master\S3\Multimedia mining\Tds\Tp7\storage\evaluation_euclidienne.csv
+  -> C:\Users\takie\Desktop\Master\S3\Multimedia mining\Tds\Tp7\storage\courbe_pr_euclidienne.png

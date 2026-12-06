@@ -1,0 +1,25 @@
+
+Evaluation sur 180 requetes (leave-one-out), distance manhattan
+famille          P@5    P@10    R@10     mAP
+--------------------------------------------
+contour        0.878   0.801   0.423   0.719
+squelette      0.782   0.683   0.361   0.592
+concat         0.896   0.823   0.435   0.739
+
+(1 requete(s) ignoree(s) : classe a une seule image, aucun vrai positif possible)
+
+AP moyenne par classe
+classe           contour   squelette      concat
+------------------------------------------------
+apple              0.686       0.485       0.638
+bat                0.773       0.399       0.821
+bell               0.681       0.473       0.693
+bird               0.597       0.633       0.671
+camel              0.561       0.354       0.579
+carriage           0.997       0.950       1.000
+children           0.991       0.751       0.978
+chopper            0.883       0.951       0.957
+classic            0.295       0.322       0.310
+
+  -> C:\Users\takie\Desktop\Master\S3\Multimedia mining\Tds\Tp7\storage\evaluation_manhattan.csv
+  -> C:\Users\takie\Desktop\Master\S3\Multimedia mining\Tds\Tp7\storage\courbe_pr_manhattan.png

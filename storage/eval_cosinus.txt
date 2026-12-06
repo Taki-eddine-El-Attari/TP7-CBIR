@@ -1,0 +1,25 @@
+
+Evaluation sur 180 requetes (leave-one-out), distance cosinus
+famille          P@5    P@10    R@10     mAP
+--------------------------------------------
+contour        0.830   0.768   0.406   0.714
+squelette      0.782   0.697   0.368   0.599
+concat         0.857   0.820   0.434   0.747
+
+(1 requete(s) ignoree(s) : classe a une seule image, aucun vrai positif possible)
+
+AP moyenne par classe
+classe           contour   squelette      concat
+------------------------------------------------
+apple              0.804       0.507       0.803
+bat                0.801       0.450       0.833
+bell               0.664       0.488       0.661
+bird               0.484       0.476       0.526
+camel              0.673       0.434       0.748
+carriage           0.977       0.966       0.995
+children           0.882       0.750       0.881
+chopper            0.846       0.968       0.953
+classic            0.296       0.345       0.320
+
+  -> C:\Users\takie\Desktop\Master\S3\Multimedia mining\Tds\Tp7\storage\evaluation_cosinus.csv
+  -> C:\Users\takie\Desktop\Master\S3\Multimedia mining\Tds\Tp7\storage\courbe_pr_cosinus.png

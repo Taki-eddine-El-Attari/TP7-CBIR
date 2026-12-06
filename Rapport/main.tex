@@ -1,0 +1,463 @@
+% ─── Préambule ───────────────────────────────────────────────────────────────
+\documentclass[12pt,a4paper]{report}
+
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+\else
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{tocloft}
+\setlength{\cftbeforechapskip}{2pt}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforefigskip}{0pt}
+\renewcommand{\cfttoctitlefont}{\normalfont\Large\bfseries\color{blue!70!black}}
+\renewcommand{\cftloftitlefont}{\normalfont\Large\bfseries\color{blue!70!black}}
+
+\geometry{
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+  headheight=14.5pt
+}
+
+\hypersetup{
+  pdfauthor={El Attari Taki Eddine},
+  pdftitle={Recherche d'images par le contenu fondee sur la forme et le squelette},
+  pdfsubject={Systeme CBIR : descripteurs de forme, de contour et de squelette},
+  pdfkeywords={CBIR, descripteurs de forme, contour, squelette, moments de Hu,
+               descripteurs de Fourier, Zhang-Suen, precision, rappel, mAP},
+  pdfcreator={El Attari Taki Eddine},
+  pdfproducer={El Attari Taki Eddine}
+}
+
+% Style des chapitres et sections
+% (les chapitres s'enchaînent sans changer de page, pour un rapport court)
+\titleclass{\chapter}{straight}
+\titleformat{\chapter}[block]
+  {\normalfont\Large\bfseries\color{blue!70!black}}
+  {\thechapter.}{1em}{}
+\titlespacing*{\chapter}{0pt}{14pt}{5pt}
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{blue!50!black}}
+  {\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+
+% En-tête et pied de page
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textit{Recherche d'images par le contenu}}
+\lhead{\textit{Université Abdelmalek Essaadi}}
+\cfoot{\thepage}
+
+% Raccourcis du rapport
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{0.95\dimexpr#1\relax}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\parskip}{0.3em}
+\setlist{itemsep=0.05em, topsep=0.15em}
+\captionsetup{font=small, skip=3pt}
+\setlength{\floatsep}{5pt}
+\setlength{\textfloatsep}{6pt}
+\setlength{\intextsep}{5pt}
+
+% Une figure
+\newcommand{\capture}[3][0.7\linewidth]{%
+  \begin{figure}[H]\centering
+    \includegraphics[width=#1]{figures/#2.png}
+    \caption{#3}\label{fig:#2}
+  \end{figure}}
+% Un renvoi cliquable vers la liste des références
+\newcommand{\refa}[1]{\hyperlink{refs}{[#1]}}
+
+% ─── Document ────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ─── Page de titre ───────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+
+  \begin{minipage}{0.35\textwidth}
+    \flushleft
+    \includegraphics[width=0.9\textwidth]{logo1.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.35\textwidth}
+    \flushright
+    \includegraphics[width=0.9\textwidth]{logo2.png}
+  \end{minipage}
+
+  \vspace{2cm}
+
+  {\Large\bfseries UNIVERSITÉ ABDELMALEK ESSAADI\par}
+  \vspace{0.3cm}
+  {\large Faculté des Sciences et Techniques -- Tanger\par}
+  \vspace{0.3cm}
+  {\large Département d'Informatique\par}
+
+  \vspace{1cm}
+
+  {\large\bfseries MASTER SCIENCES ET TECHNIQUES\par}
+  \vspace{0.2cm}
+  {\large\bfseries INTELLIGENCE ARTIFICIELLE ET SCIENCES DES DONNÉES\par}
+
+  \vspace{0.8cm}
+
+  {\large\bfseries Module : Multimedia Mining\par}
+
+  \vspace{1.4cm}
+
+  \rule{\linewidth}{0.5mm}\\[0.4cm]
+  {\huge\bfseries Recherche d'images par le contenu\\[0.3cm]}
+  {\Large Indexation et recherche de formes binaires\\[0.2cm]}
+  {\large Descripteurs de contour et de squelette\par}
+  \rule{\linewidth}{0.5mm}
+
+  \vspace{1.5cm}
+
+  \begin{minipage}[t]{0.42\textwidth}
+    \begin{flushleft}
+      \large
+      \textbf{Encadré par :}\\
+      Pr.\ Ait Kbir
+    \end{flushleft}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.54\textwidth}
+    \begin{flushright}
+      \large
+      \textbf{Réalisé par :}\\
+      \textit{El Attari Taki Eddine}
+    \end{flushright}
+  \end{minipage}
+
+  \vfill
+
+  {\large Année Universitaire 2026--2027\par}
+
+\end{titlepage}
+\setcounter{page}{2}
+
+\setcounter{tocdepth}{0}
+\tableofcontents
+\vspace{0.6cm}
+\listoffigures
+\clearpage
+
+% ─── Introduction ────────────────────────────────────────────────────────────
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+
+Chercher une image par son nom suppose que quelqu'un l'a nommée correctement. La recherche d'images par le contenu, ou CBIR (\textit{Content-Based Image Retrieval}), part de l'image elle-même : le système décrit chaque image par un vecteur de nombres, puis mesure la ressemblance entre deux images par la distance entre leurs vecteurs \refa{4}.
+
+Ce travail construit un moteur CBIR sur une base de 180 silhouettes binaires. La couleur et la texture sont absentes de ces images : seule la \textbf{forme} porte l'information. Le système est donc bâti sur deux familles de descripteurs qui regardent la forme de deux manières différentes.
+
+\begin{tcolorbox}[colback=blue!4, colframe=blue!50!black, boxsep=1pt]
+\textbf{Le contour} décrit la silhouette vue de l'extérieur : à quel point elle est ronde, pleine, allongée, découpée.\\
+\textbf{Le squelette} décrit son ossature intérieure : combien de membres elle possède, comment ils se rejoignent, quelle est leur épaisseur.
+\end{tcolorbox}
+
+Le rapport justifie les prétraitements, les descripteurs, les distances et les métriques retenus, puis compare les deux familles et leur concaténation. Le système est écrit en Python avec NumPy et OpenCV \refa{6}, et réparti en modules décrits au chapitre~\ref{ch:base}.
+
+% ─── Chapitre 1 ──────────────────────────────────────────────────────────────
+\chapter{La base d'images et le système}\label{ch:base}
+
+La base contient 180 images JPEG en niveaux de gris, réparties en 10 classes. La classe d'une image est donnée par le préfixe de son nom de fichier : \texttt{apple-13.jpg} appartient à la classe \texttt{apple}. Cette convention fournit la vérité terrain nécessaire à l'évaluation, sans annotation supplémentaire.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|l|c|l|c|l|c|}
+\hline
+\textbf{Classe} & \textbf{Nb} & \textbf{Classe} & \textbf{Nb} & \textbf{Classe} & \textbf{Nb} \\ \hline
+apple & 20 & bird & 20 & carriage & 20 \\ \hline
+bat & 20 & camel & 19 & children & 20 \\ \hline
+bell & 20 & car & 1 & chopper & 20 \\ \hline
+\multicolumn{4}{|l|}{} & classic & 20 \\ \hline
+\end{tabular}
+\caption{Répartition des 180 images en 10 classes}
+\end{table}
+
+Deux particularités pèsent sur l'évaluation : la classe \texttt{car} ne contient qu'une seule image, si bien qu'une requête sur cette image ne peut retrouver aucune image pertinente et qu'elle est écartée des moyennes ; la classe \texttt{camel} compte 19 images, le fichier \texttt{camel-1.jpg} étant absent.
+
+Les images ne sont pas homogènes : elles se présentent sous 80 tailles différentes, de $160 \times 210$ à $383 \times 336$ pixels. Malgré leur apparence en noir et blanc, elles comptent une trentaine de niveaux de gris distincts, laissés par la compression JPEG. Ces deux constats commandent la chaîne de prétraitement du chapitre suivant.
+
+Le système se divise en une phase hors ligne, l'indexation, et une phase en ligne, la recherche.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|L{5.6cm}|L{8.3cm}|}
+\hline
+\textbf{Commande} & \textbf{Résultat} \\ \hline
+\texttt{python cbir.py index} & Les deux vecteurs de chaque image, dans \texttt{storage/index.npz} et \texttt{storage/caracteristiques.csv} \\ \hline
+\texttt{python cbir.py search <image>} & Les $k$ images les plus proches, dans le terminal et sur une planche d'images \\ \hline
+\texttt{python cbir.py eval} & Les mesures des trois vecteurs et les courbes précision-rappel \\ \hline
+\texttt{python cbir.py check} & Le contrôle des descripteurs sur des formes de référence \\ \hline
+\end{tabular}
+\caption{Les commandes du système}
+\end{table}
+
+L'indexation des 180 images prend environ 16 secondes ; une recherche est ensuite instantanée, puisqu'elle se réduit à 180 calculs de distance entre vecteurs.
+
+Le code est réparti en neuf modules, chacun responsable d'une étape de la chaîne, auxquels s'ajoute \texttt{cbir.py} qui ne contient que la ligne de commande. Un module se lit indépendamment des autres, et les dépendances vont toujours dans le même sens, du prétraitement vers l'évaluation.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|l|L{5.0cm}|l|L{4.3cm}|}
+\hline
+\textbf{Module} & \textbf{Rôle} & \textbf{Module} & \textbf{Rôle} \\ \hline
+\texttt{config} & Chemins et constantes réglables & \texttt{recherche} & Standardisation, distances, plus proches voisins \\ \hline
+\texttt{pretraitement} & De l'image JPEG à la forme binaire normalisée & \texttt{evaluation} & Protocole et mesures comparatives \\ \hline
+\texttt{contour} & Les 30 descripteurs de contour & \texttt{figures} & Planches d'images et courbes \\ \hline
+\texttt{squelette} & Zhang-Suen et les 9 descripteurs associés & \texttt{verification} & Contrôle sur des formes connues \\ \hline
+\texttt{indexation} & Calcul et enregistrement des descripteurs & \texttt{cbir} & Ligne de commande \\ \hline
+\end{tabular}
+\caption{Les modules du système}
+\end{table}
+
+% ─── Chapitre 2 ──────────────────────────────────────────────────────────────
+\chapter{Prétraitements}\label{ch:pretraitements}
+
+Chaque prétraitement répond à un défaut mesuré de la base.
+
+\textbf{Binarisation par la méthode d'Otsu.} Les images sont annoncées comme binaires, mais la compression JPEG y a laissé une trentaine de niveaux de gris. Un seuil fixe serait arbitraire ; la méthode d'Otsu \refa{3} choisit le seuil qui sépare au mieux les deux populations de pixels, en maximisant la variance entre les deux classes.
+
+\textbf{Ouverture et fermeture morphologiques.} Un élément structurant $3 \times 3$ supprime les pixels isolés et comble les trous d'un pixel. Sans ce nettoyage, chaque pixel parasite deviendrait une composante connexe et chaque micro-trou une boucle dans le squelette.
+
+\textbf{Plus grande composante connexe.} Les descripteurs décrivent une forme, pas un ensemble de formes : un reste de bruit fausserait l'aire, le périmètre et le centroïde.
+
+\textbf{Bouchage des trous de compression.} Vingt-huit des 180 images contiennent des trous intérieurs, 74 au total. Ces trous sont invisibles à l'\oe il nu mais désastreux pour le squelette : chacun ouvre un cycle, et le squelette cesse de décrire l'ossature de la forme pour décrire la carte de ses défauts.
+
+\capture[0.8\linewidth]{effet_trous}{Effet du bouchage des trous sur le squelette de \texttt{bird-3.jpg}}
+
+Le bouchage est sélectif : un trou n'est comblé que si son aire représente moins de 1\,\% de celle de la forme. Les 15 trous plus grands sont conservés, car ils appartiennent réellement à la silhouette, tel l'espace entre les pattes d'un chameau dont les sabots se touchent.
+
+\textbf{Recadrage et normalisation d'échelle.} La forme est recadrée sur sa boîte englobante, ce qui la rend insensible à sa position, puis redimensionnée pour que sa plus grande dimension vaille 256 pixels, le rapport d'aspect étant conservé. Cette normalisation est indispensable : les descripteurs de squelette se comptent en pixels, et sans elle une même forme deux fois plus grande produirait un vecteur deux fois plus long.
+
+\capture[\linewidth]{pretraitement}{La chaîne de prétraitement appliquée à \texttt{camel-8.jpg}}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|L{3.4cm}|L{5.4cm}|L{4.9cm}|}
+\hline
+\textbf{Étape} & \textbf{Défaut corrigé} & \textbf{Invariance obtenue} \\ \hline
+Seuillage d'Otsu & 31 niveaux de gris au lieu de 2 & Éclairage et compression \\ \hline
+Ouverture, fermeture & Pixels et trous isolés & Bruit de seuillage \\ \hline
+Plus grande composante & Fragments résiduels & Objets parasites \\ \hline
+Bouchage ($<$ 1 \%) & 74 trous de compression & Cycles parasites du squelette \\ \hline
+Recadrage & Forme décentrée & Translation \\ \hline
+Mise à l'échelle (256 px) & 80 tailles d'image & Changement d'échelle \\ \hline
+\end{tabular}
+\caption{Récapitulatif des prétraitements et de leur justification}
+\end{table}
+
+% ─── Chapitre 3 ──────────────────────────────────────────────────────────────
+\chapter{Descripteurs de forme et de contour}\label{ch:contour}
+
+Cette famille compte 30 valeurs et regarde la silhouette de l'extérieur. $A$ désigne l'aire de la forme et $P$ le périmètre de son contour externe.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|L{2.6cm}|L{4.1cm}|L{6.8cm}|}
+\hline
+\textbf{Descripteur} & \textbf{Définition} & \textbf{Ce qu'il mesure} \\ \hline
+Compacité & $4\pi A / P^{2}$ & Proximité au disque : 1 pour un disque, 0,79 pour un carré, et d'autant plus faible que le contour est découpé \\ \hline
+Solidité & $A / A_{\text{convexe}}$ & Part de l'enveloppe convexe remplie : distingue une forme pleine d'une forme à membres écartés \\ \hline
+Rectangularité & $A / (w \cdot h)$ & Part de la boîte englobante remplie \\ \hline
+Élongation & $\sqrt{\lambda_{\min} / \lambda_{\max}}$ & Rapport des axes d'inertie : 1 pour une forme isotrope, proche de 0 pour une forme allongée \\ \hline
+Moments de Hu & 7 valeurs \refa{1} & Combinaisons de moments centrés invariantes par translation, échelle et rotation \\ \hline
+Signature radiale & 3 valeurs & Écart-type, minimum et maximum de la distance centroïde-contour, normalisés par sa moyenne \\ \hline
+Fourier & 16 valeurs & Modules des coefficients de la FFT du contour \\ \hline
+\end{tabular}
+\caption{Les 30 descripteurs de forme et de contour}
+\end{table}
+
+\textbf{Une précaution sur le périmètre.} Mesurer $P$ en additionnant les pas de la chaîne de pixels surestime la longueur, et cette surestimation dépend de la résolution : une forme agrandie présente des marches d'escalier plus longues. Le même disque, mis à l'échelle à 256 pixels depuis des rasters de 25 à 120 pixels de rayon, donne alors des compacités allant de 0,64 à 0,88, alors qu'il s'agit du même objet. Le périmètre est donc mesuré sur une approximation polygonale du contour, avec une tolérance de 2 pixels, ce qui ramène l'écart à l'intervalle 0,93 -- 0,998 dès 50 pixels de rayon.
+
+\textbf{Les moments de Hu.} Leurs valeurs couvrent plusieurs ordres de grandeur ; elles sont comprimées par $-\operatorname{sign}(h)\log_{10}|h|$ avant d'entrer dans le vecteur, faute de quoi les premiers moments écraseraient les suivants.
+
+\textbf{Les descripteurs de Fourier.} Le contour est vu comme une suite de nombres complexes $z_k = x_k + i y_k$, rééchantillonnée à 128 points pour que les fréquences soient comparables d'une image à l'autre, puis transformée par FFT. Trois opérations donnent les invariances : le coefficient continu $Z_0$ est annulé, ce qui supprime la position ; tous les coefficients sont divisés par $|Z_1|$, ce qui supprime l'échelle ; seuls les modules sont conservés, ce qui supprime la rotation et le choix du point de départ. Seize coefficients sont retenus, huit de chaque côté du spectre, car l'information de forme réside dans les basses fréquences, qui se trouvent aux deux extrémités du tableau de la FFT ; les hautes fréquences, au centre, ne portent que le bruit du contour.
+
+% ─── Chapitre 4 ──────────────────────────────────────────────────────────────
+\chapter{Descripteurs de squelette}\label{ch:squelette}
+
+Cette famille compte 9 valeurs et regarde la forme de l'intérieur. Le squelette est obtenu par l'algorithme de Zhang et Suen \refa{2}, un amincissement parallèle qui supprime à chaque passe les pixels de bord dont le retrait ne casse ni la connexité ni les extrémités, jusqu'à obtenir une ossature d'un pixel d'épaisseur.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|L{4.3cm}|L{9.0cm}|}
+\hline
+\textbf{Descripteur} & \textbf{Ce qu'il mesure} \\ \hline
+Points terminaux & Nombre de membres : une pomme en a peu, une moto beaucoup \\ \hline
+Points de branchement & Nombre de jonctions entre membres \\ \hline
+Longueur normalisée & Longueur du squelette divisée par $\sqrt{A}$ : une forme étirée a un squelette long pour son aire \\ \hline
+Nombre de branches & Nombre de segments entre jonctions et extrémités \\ \hline
+Longueur moyenne, longueur maximale des branches & Part de la longueur totale occupée par une branche moyenne, puis par la branche principale : proche de 1 pour une forme simple \\ \hline
+Épaisseur moyenne, épaisseur maximale & Rayon moyen et rayon maximal de la transformée en distance le long du squelette, divisés par $\sqrt{A}$ \\ \hline
+Nombre de boucles & Nombre de cycles du squelette, c'est-à-dire de trous conservés dans la forme \\ \hline
+\end{tabular}
+\caption{Les 9 descripteurs calculés à partir du squelette}
+\end{table}
+
+Trois difficultés propres au squelette méritent d'être signalées, car elles ont chacune été corrigées dans l'implémentation.
+
+\textbf{La disparition des formes compactes.} L'algorithme de Zhang-Suen possède un défaut connu sur les blocs de $2 \times 2$ pixels : les quatre pixels remplissent simultanément les conditions de suppression et le squelette disparaît entièrement. Le cas se produit sur les formes très compactes, une pomme se réduisant à quelques pixels en fin d'amincissement, et produirait un vecteur de caractéristiques nul. L'implémentation conserve donc l'état précédent et le renvoie lorsque la dernière passe vide l'image.
+
+\textbf{La détection des points de branchement.} Un point de branchement ne se reconnaît pas au nombre de ses voisins : dans une ligne en escalier, pourtant épaisse d'un seul pixel, un simple point de courbe compte jusqu'à quatre voisins en 8-connexité. Le critère correct est le \textbf{nombre de croisements}, c'est-à-dire le nombre de transitions $0 \rightarrow 1$ rencontrées en parcourant circulairement les huit voisins \refa{8} : il vaut 1 pour une extrémité, 2 pour un point de courbe et 3 ou plus pour un point de branchement. L'écart entre les deux critères est considérable : sur \texttt{bird-3.jpg}, le comptage des voisins annonce 240 points de branchement, le nombre de croisements en compte 5.
+
+\textbf{Les barbules.} Une irrégularité de quelques pixels sur le contour engendre une branche parasite. Sans élagage, le nombre d'extrémités mesure la rugosité du contour plutôt que la structure de la forme. Les branches terminales plus courtes que $0,2\sqrt{A}$ sont donc supprimées, en trois passes, l'élagage pouvant en révéler de nouvelles. Le seuil est choisi par balayage : il fait passer la mAP du squelette seul de 0,566 sans élagage à 0,594, les valeurs intermédiaires 0,05 et 0,1 donnant 0,563 et 0,577.
+
+% ─── Chapitre 5 ──────────────────────────────────────────────────────────────
+\chapter{Indexation, distances et recherche}\label{ch:recherche}
+
+\textbf{Standardisation.} Les deux vecteurs mélangent des grandeurs sans commune mesure : des rapports compris entre 0 et 1, des moments de Hu comprimés autour de 3, des comptages allant jusqu'à 12. Une distance calculée sur les valeurs brutes serait dictée par les seules dimensions de grande amplitude. Chaque dimension est donc centrée et réduite par la moyenne et l'écart-type calculés sur la base, valeurs enregistrées avec l'index et réappliquées à toute nouvelle requête.
+
+\textbf{Concaténation pondérée.} Un troisième vecteur concatène les deux familles. Chaque bloc est divisé par la racine de son nombre de dimensions, sans quoi les 30 dimensions du contour pèseraient mécaniquement plus que les 9 du squelette ; le bloc squelette reçoit en outre un poids $w$, car il est le moins discriminant des deux.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Poids $w$ du squelette} & 0 & 0,25 & \textbf{0,4} & 0,5 & 0,6 & 0,75 & 1,0 \\ \hline
+mAP (euclidienne) & 0,682 & 0,697 & \textbf{0,700} & 0,693 & 0,684 & 0,673 & 0,663 \\ \hline
+mAP (manhattan) & 0,719 & 0,738 & \textbf{0,739} & 0,738 & 0,736 & 0,730 & 0,718 \\ \hline
+mAP (cosinus) & 0,714 & 0,736 & \textbf{0,747} & 0,746 & 0,741 & 0,729 & 0,711 \\ \hline
+\end{tabular}
+\caption{Choix du poids du bloc squelette ; $w = 0$ revient au contour seul}
+\end{table}
+
+La valeur $w = 0{,}4$ est retenue : elle est optimale, ou à moins d'un millième de l'optimum, pour les trois distances, ce qui montre que ce réglage ne dépend pas de la métrique choisie.
+
+\textbf{Les trois distances.} Entre le vecteur standardisé de la requête $q$ et celui d'une image de la base $x$ :
+
+\begin{equation*}
+d_{2}(x,q) = \sqrt{\textstyle\sum_i (x_i - q_i)^2}
+\qquad
+d_{1}(x,q) = \textstyle\sum_i |x_i - q_i|
+\qquad
+d_{\cos}(x,q) = 1 - \frac{x \cdot q}{\|x\|\,\|q\|}
+\end{equation*}
+
+La distance de Manhattan est retenue par défaut au vu des résultats du chapitre~\ref{ch:resultats}. Ce choix rejoint un comportement connu des espaces de grande dimension : la distance $L_1$ y est moins sensible qu'une distance $L_2$ aux quelques dimensions très écartées, une seule caractéristique aberrante suffisant à éloigner deux formes par ailleurs semblables.
+
+\textbf{Déroulement d'une recherche.} La requête subit exactement les mêmes prétraitements et le même calcul de descripteurs que les images de la base, est standardisée avec les statistiques de l'index, puis comparée aux 180 vecteurs. Les $k$ plus proches sont affichés dans le terminal avec leur rang, leur classe et leur distance.
+
+\capture[\linewidth]{recherche_apple}{Recherche à partir de \texttt{apple-3.jpg} : les dix images retournées appartiennent à la classe \texttt{apple}}
+
+% ─── Chapitre 6 ──────────────────────────────────────────────────────────────
+\chapter{Évaluation et résultats comparatifs}\label{ch:resultats}
+
+\section{Protocole et métriques}
+
+Chacune des 180 images sert à son tour de requête contre les 179 autres, selon le principe du \textit{leave-one-out} : la requête est exclue de son propre résultat, sans quoi elle occuperait toujours le premier rang à distance nulle et gonflerait les mesures. Une image retournée est pertinente si elle appartient à la même classe que la requête. La requête \texttt{car-01.jpg} est écartée des moyennes, sa classe ne comptant aucune autre image.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|L{2.1cm}|L{5.3cm}|L{6.4cm}|}
+\hline
+\textbf{Mesure} & \textbf{Définition} & \textbf{Ce qu'elle dit} \\ \hline
+P@$k$ & Part d'images pertinentes parmi les $k$ premières & Qualité de la première page de résultats \\ \hline
+R@$k$ & Part des images pertinentes de la base retrouvées dans les $k$ premières & Couverture ; plafonne à $k/19$ ici \\ \hline
+mAP & Moyenne, sur les requêtes, de la précision moyenne aux rangs pertinents & Qualité du classement complet \\ \hline
+\end{tabular}
+\caption{Les mesures de performance utilisées}
+\end{table}
+
+La précision moyenne d'une requête s'écrit $\mathrm{AP} = \frac{1}{R}\sum_{r=1}^{N} P(r)\,\mathbf{1}[r \text{ pertinent}]$, où $R$ est le nombre d'images pertinentes et $P(r)$ la précision au rang $r$ \refa{7}. La mAP en est la moyenne sur les requêtes : contrairement à P@$k$, elle récompense un système qui place les bonnes images \emph{tôt} dans la liste, et sert donc de mesure principale. S'y ajoute la courbe précision-rappel, moyennée après interpolation à onze niveaux de rappel.
+
+\section{Comparaison des vecteurs et des distances}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|}
+\hline
+ & \multicolumn{3}{c|}{\textbf{Euclidienne}} & \multicolumn{3}{c|}{\textbf{Manhattan}} & \multicolumn{3}{c|}{\textbf{Cosinus}} \\ \hline
+\textbf{Vecteur} & P@5 & P@10 & mAP & P@5 & P@10 & mAP & P@5 & P@10 & mAP \\ \hline
+Contour (30 dim.) & 0,821 & 0,757 & 0,682 & 0,878 & 0,801 & 0,719 & 0,830 & 0,768 & 0,714 \\ \hline
+Squelette (9 dim.) & 0,791 & 0,693 & 0,594 & 0,782 & 0,683 & 0,592 & 0,782 & 0,697 & 0,599 \\ \hline
+Concaténation & 0,849 & 0,803 & 0,700 & \textbf{0,896} & \textbf{0,823} & 0,739 & 0,857 & 0,820 & \textbf{0,747} \\ \hline
+\end{tabular}
+\caption{Performances des trois vecteurs pour les trois distances, sur 179 requêtes}
+\end{table}
+
+\textbf{Le contour l'emporte sur le squelette}, nettement et constamment : 0,719 contre 0,592 de mAP en distance de Manhattan. Les 30 dimensions du contour, dont 16 descripteurs de Fourier, décrivent la silhouette de façon continue, alors que les descripteurs de squelette sont pour moitié des comptages entiers : passer de 5 à 6 extrémités est un saut, et deux formes très semblables peuvent se retrouver de part et d'autre de ce saut.
+
+\textbf{La concaténation l'emporte sur chacune des familles}, avec deux points de mAP et deux points de P@10 gagnés sur le contour seul. Les deux descriptions sont donc complémentaires plutôt que redondantes : le squelette apporte l'organisation interne des membres, que le contour ne contient pas.
+
+\textbf{Les distances $L_1$ et cosinus battent la distance euclidienne}, de quatre points de mAP sur le contour seul. La distance de Manhattan offre la meilleure P@5, la distance cosinus la meilleure mAP ; comme un utilisateur regarde d'abord les premiers résultats, la distance de Manhattan est retenue par défaut.
+
+\capture[0.62\linewidth]{courbe_pr}{Courbes précision-rappel moyennes, distance de Manhattan}
+
+\section{Analyse par classe et cas d'échec}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Classe} & carriage & children & chopper & bat & bell & apple & bird & camel & classic \\ \hline
+Contour & 0,997 & \textbf{0,991} & 0,883 & 0,773 & 0,681 & \textbf{0,686} & 0,597 & 0,561 & 0,295 \\ \hline
+Squelette & 0,950 & 0,751 & 0,951 & 0,399 & 0,473 & 0,485 & 0,633 & 0,354 & \textbf{0,322} \\ \hline
+Concaténation & \textbf{1,000} & 0,978 & \textbf{0,957} & \textbf{0,821} & \textbf{0,693} & 0,638 & \textbf{0,671} & \textbf{0,579} & 0,310 \\ \hline
+\end{tabular}
+\caption{Précision moyenne (AP) par classe, distance de Manhattan}
+\end{table}
+
+Le détail par classe nuance la conclusion générale. \textbf{Deux classes sont mieux décrites par le squelette que par le contour} : \texttt{chopper} et \texttt{bird}. Ce sont précisément les formes à membres bien séparés, dont le squelette est stable et riche, tandis que leur contour est long et découpé. À l'inverse, le squelette échoue sur \texttt{bat}, dont les ailes forment une masse compacte sans structure interne marquée, et sur \texttt{apple}, dont le squelette se réduit à presque rien. La concaténation améliore sept classes sur neuf, et ne dégrade \texttt{children} et \texttt{apple} que parce que le contour y était déjà excellent ou le squelette inexploitable.
+
+La classe \texttt{classic} est la seule à rester sous 0,33 avec les trois vecteurs.
+
+\capture[\linewidth]{recherche_classic}{Recherche à partir de \texttt{classic-4.jpg} : trois chauves-souris s'intercalent parmi les voitures}
+
+La planche donne l'explication : les voitures anciennes sont très allongées et horizontales, et les chauves-souris aux ailes déployées le sont tout autant. Les descripteurs retenus étant invariants par rotation, l'orientation ne permet pas de les séparer, et il ne reste que le rapport des axes et la découpe du contour, qui se ressemblent. L'invariance en rotation, utile pour reconnaître une forme quelle que soit sa position, coûte ici du pouvoir de discrimination.
+
+\section{Limites}
+
+\begin{itemize}
+  \item \textbf{Réglages optimisés sur la base d'évaluation.} Le seuil d'élagage et le poids du squelette sont choisis par balayage sur les mêmes 180 images que celles qui servent à l'évaluation ; les valeurs annoncées sont donc optimistes. Les deux courbes de balayage sont cependant plates autour de l'optimum, ce qui limite la gravité du biais.
+  \item \textbf{Pas d'invariance par réflexion.} Une forme et son image miroir produisent des vecteurs différents, alors que la base contient des objets orientés dans les deux sens.
+  \item \textbf{Rappel plafonné.} Avec au plus 19 images pertinentes par requête, R@10 ne peut dépasser 0,53 ; la valeur de 0,435 obtenue correspond à 82 \% de son maximum atteignable.
+\end{itemize}
+
+% ─── Conclusion ──────────────────────────────────────────────────────────────
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+
+Le système indexe 180 silhouettes par deux vecteurs de caractéristiques, l'un tiré du contour, l'autre du squelette, et retrouve les images semblables à une requête par simple comparaison de vecteurs. Sur l'ensemble des 179 requêtes évaluables, la concaténation pondérée des deux familles, associée à la distance de Manhattan, obtient une précision de 0,896 sur les cinq premiers résultats, soit en moyenne 4,5 images pertinentes sur 5, pour une mAP de 0,739.
+
+La comparaison demandée aboutit à une réponse nuancée. Le contour est le plus performant des deux descripteurs pris isolément, et de loin. Le squelette, moins performant globalement, n'est pas pour autant redondant : il domine sur les formes à membres séparés, et sa concaténation pondérée avec le contour dépasse les deux familles prises séparément, quelle que soit la distance utilisée.
+
+Le travail montre aussi que, sur ce type de base, la qualité des prétraitements pèse autant que le choix des descripteurs : boucher 74 trous invisibles à l'\oe il nu divise par cinq le nombre de points de branchement détectés, et mesurer un périmètre sur une approximation polygonale plutôt que sur une chaîne de pixels suffit à rendre la compacité utilisable.
+
+% ─── Références ──────────────────────────────────────────────────────────────
+\chapter*{Références}\hypertarget{refs}{}
+\addcontentsline{toc}{chapter}{Références}
+
+{\small
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*]
+  \item M.-K. Hu, \textit{Visual Pattern Recognition by Moment Invariants}, IRE Transactions on Information Theory, vol. 8, n\textsuperscript{o} 2, 1962.
+  \item T. Y. Zhang, C. Y. Suen, \textit{A Fast Parallel Algorithm for Thinning Digital Patterns}, Communications of the ACM, vol. 27, n\textsuperscript{o} 3, 1984.
+  \item N. Otsu, \textit{A Threshold Selection Method from Gray-Level Histograms}, IEEE Transactions on Systems, Man, and Cybernetics, vol. 9, n\textsuperscript{o} 1, 1979.
+  \item D. Zhang, G. Lu, \textit{Review of shape representation and description techniques}, Pattern Recognition, vol. 37, n\textsuperscript{o} 1, 2004.
+  \item L. J. Latecki, R. Lakämper, U. Eckhardt, \textit{Shape Descriptors for Non-rigid Shapes with a Single Closed Contour}, IEEE Conference on Computer Vision and Pattern Recognition, 2000.
+  \item Documentation OpenCV, module \textit{Image Processing} : analyse structurelle et descripteurs de forme. \url{https://docs.opencv.org/}
+  \item C. D. Manning, P. Raghavan, H. Schütze, \textit{Introduction to Information Retrieval}, Cambridge University Press, 2008.
+  \item R. C. Gonzalez, R. E. Woods, \textit{Digital Image Processing}, 4\textsuperscript{e} édition, Pearson, 2018.
+\end{enumerate}
+}
+
+\end{document}

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Produits de compilation LaTeX (le rapport final est Rapport_TP7.pdf)
+Rapport/main.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.synctex.gz
+
+# Archive de remise (reconstruite a partir du depot)
+*.zip
+
+# Outils locaux
+CLAUDE.md
+.claude/
