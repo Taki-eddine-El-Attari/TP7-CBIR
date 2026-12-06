@@ -47,7 +47,6 @@ toujours dans le même sens, de `config` vers `evaluation`, sans cycle.
 | --- | --- |
 | `Formes/` | Les 180 images téléchargées, jamais modifiées |
 | `storage/` | Données générées : index, mesures, courbes, planches d'images |
-| `Rapport/` | Sources LaTeX du rapport et figures |
 | `Rapport_TP7.pdf` | Rapport final |
 
 Dans l'archive remise, les sorties de `storage/` sont regroupées dans `resultats/`,

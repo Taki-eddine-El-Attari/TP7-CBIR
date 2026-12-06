@@ -3,8 +3,8 @@ __pycache__/
 *.pyc
 .venv/
 
-# Produits de compilation LaTeX (le rapport final est Rapport_TP7.pdf)
-Rapport/main.pdf
+# Sources LaTeX du rapport (seul le PDF final Rapport_TP7.pdf est publie)
+Rapport/
 *.aux
 *.log
 *.out
